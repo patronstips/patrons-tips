@@ -268,13 +268,11 @@ function patips_settings_section_i18n_callback() {}
 /**
  * Display "Register translatable texts" setting
  * @since 0.25.3
- * @version 1.1.3
+ * @version 1.1.4
  */
 function patips_settings_i18n_register_translatable_texts_callback() {
 	$plugin = patips_get_translation_plugin();
-	if( ! in_array( $plugin, array( 'wpml', 'polylang' ), true ) ) { return; }
-	
-	$url = '';
+	$url = $string_translation_path = '';
 		
 	if( $plugin === 'wpml' ) {
 		if( ! patips_is_plugin_active( 'wpml-string-translation/plugin.php' ) ) {
@@ -291,7 +289,7 @@ function patips_settings_i18n_register_translatable_texts_callback() {
 		
 		if( defined( 'WPML_ST_FOLDER' ) ) {
 			$is_wpml5 = defined( 'ICL_SITEPRESS_VERSION' ) && version_compare( ICL_SITEPRESS_VERSION, '5.0', '>=' );
-			$url      = $is_wpml5 ? admin_url( 'admin.php?page=' . ( defined( 'WPML_TM_FOLDER' ) ? WPML_TM_FOLDER : 'tm' ) . '/menu/main.php&tab=strings&context=Patrons%20Tips' ) : admin_url( 'admin.php?page=' . WPML_ST_FOLDER . '/menu/string-translation.php&context=Patrons%20Tips' );
+			$url      = $is_wpml5 ? admin_url( 'admin.php?page=' . ( defined( 'WPML_TM_FOLDER' ) ? WPML_TM_FOLDER : 'tm' ) . '/menu/main.php&tab=strings&context=Patrons%20Tips&register_all=1' ) : admin_url( 'admin.php?page=' . WPML_ST_FOLDER . '/menu/string-translation.php&context=Patrons%20Tips&register_all=1' );
 		}
 		
 		/* translators: This is the path to translate strings from the backend with WPML. */
@@ -299,7 +297,7 @@ function patips_settings_i18n_register_translatable_texts_callback() {
 	}
 	
 	else if( $plugin === 'polylang' ) {
-		$url = admin_url( 'admin.php?page=mlang_strings&group=Patrons%20Tips' );
+		$url = admin_url( 'admin.php?page=mlang_strings&group=Patrons%20Tips&register_all=1' );
 		/* translators: This is the path to translate strings from the backend with Polylang. */
 		$string_translation_path = esc_html__( 'Languages > Translations', 'patrons-tips' );
 	}
@@ -308,7 +306,7 @@ function patips_settings_i18n_register_translatable_texts_callback() {
 	
 	// Display search button
 	?>
-		<a href='<?php echo esc_url( $url . '&register_all=1' ); ?>' class='button secondary-button'>
+		<a href='<?php echo esc_url( $url ); ?>' class='button secondary-button'>
 			<?php esc_html_e( 'Find and translate', 'patrons-tips' ); ?>
 		</a>
 	<?php
@@ -316,10 +314,6 @@ function patips_settings_i18n_register_translatable_texts_callback() {
 	patips_tooltip( sprintf( esc_html__( 'Search all the translatable settings values that you have manually input. Then, you will be able to translate them in %s. This process can last several minutes and can be ressource intensive, depending on your amount of data.', 'patrons-tips' ), $string_translation_path ) );
 }
 
-
-
-
-// WPML
 
 /**
  * Register all translatable texts - on plugin translation specific pages only
@@ -371,6 +365,7 @@ add_action( 'admin_init', 'patips_controller_register_all_translatable_texts' );
 /**
  * Print admin CSS for inputs translatable with WPML
  * @since 1.0.2 (was patips_print_i18n_admin_css)
+ * @version 1.1.4
  * @global SitePress $sitepress
  * @global PLL_Base $polylang
  */
@@ -409,7 +404,7 @@ function patips_enqueue_i18n_admin_css() {
 	wp_add_inline_style(
 		'patips-css-backend',
 		'.patips-translatable {'
-			. ( $flag_url ? 'background: url("' . esc_url( $flag_url ) . '") no-repeat top ' . ( is_rtl() ? 'left' : 'right' ) .', white;' : '' )
+			. ( $flag_url ? 'background: url("' . esc_url( $flag_url ) . '") no-repeat top ' . ( is_rtl() ? 'left' : 'right' ) .', white; background-size: clamp( 18px, 18px, 24px ) auto;' : '' )
 			. 'border-' . ( is_rtl() ? 'right' : 'left' ) . ': 3px solid #418fb6 !important;'
 		. '}'
 	);

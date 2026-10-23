@@ -228,6 +228,9 @@ Sure, you don't have to offer benefits if you just want a tip system that allow 
 
 == Changelog ==
 
+= 1.1.4 =
+* Fix - Language flag may be displayed too big in text areas with Polylang
+
 = 1.1.3 - 2026/10/15 =
 * Dev - Decode json data sent by blocks as assoc array with patips_maybe_decode_json to avoid potential issues
 * Dev - Support WPML v5
