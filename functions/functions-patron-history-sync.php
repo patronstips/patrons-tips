@@ -148,7 +148,7 @@ function patips_wc_sync_patron_history_orders( $patron, $orders, $product_ids = 
 /**
  * Sync patron history subscriptions
  * @since 0.23.0 (was patips_wcs_sync_patron_history_subscriptions)
- * @version 0.24.0
+ * @version 1.1.4
  * @param array $patron
  * @param array $subscriptions
  * @param WC_Order[] $orders
@@ -303,9 +303,10 @@ function patips_wc_sync_patron_history_subscriptions( $patron, $subscriptions, $
 					}
 				}
 				
-				$period        = patips_get_period_by_date( $start_dt->format( 'Y-m-d H:i:s' ), $period_duration, $end_dt->format( 'Y-m-d H:i:s' ) );
+				// Make sure there is only one entry per order item: if one already exists, update it
 				$history_entry = isset( $history_by_order[ $order_id ][ $order_item_id ] ) ? $history_by_order[ $order_id ][ $order_item_id ] : array();
 				
+				$period    = patips_get_period_by_date( $start_dt->format( 'Y-m-d H:i:s' ), $period_duration, $end_dt->format( 'Y-m-d H:i:s' ) );
 				$new_entry = apply_filters( 'patips_wc_sync_patron_history_entry_subscription', array(
 					'patron_id'           => $patron[ 'id' ],
 					'tier_id'             => $tier_id,
@@ -361,9 +362,10 @@ function patips_wc_sync_patron_history_subscriptions( $patron, $subscriptions, $
 				}
 			}
 			
-			$period        = patips_get_period_by_date( $start_dt->format( 'Y-m-d H:i:s' ), $period_duration, $end_dt->format( 'Y-m-d H:i:s' ) );
+			// Create only one temp entry for ongoing subscription: if one already exists, update it
 			$history_entry = isset( $history_by_order[ $subscription_id ][ 0 ] ) ? $history_by_order[ $subscription_id ][ 0 ] : array();
 			
+			$period    = patips_get_period_by_date( $start_dt->format( 'Y-m-d H:i:s' ), $period_duration, $end_dt->format( 'Y-m-d H:i:s' ) );
 			$new_entry = apply_filters( 'patips_wc_temp_patron_history_entry_for_retroactive_subscription', array(
 				'patron_id'           => $patron[ 'id' ],
 				'tier_id'             => $tier_id,
@@ -379,7 +381,7 @@ function patips_wc_sync_patron_history_subscriptions( $patron, $subscriptions, $
 				'subscription_plugin' => $plugin,
 				'active'              => 1
 			), $history_entry, $patron, $subscription );
-
+			
 			// Update the entry
 			if( $history_entry ) {
 				if( array_intersect_key( $history_entry, $new_entry ) != $new_entry ) {

@@ -355,10 +355,10 @@ add_filter( 'patips_patron_history_entry_origin', 'patips_fsb_patron_history_ent
 /**
  * Sync patron history according to FSB subscription status
  * @since 0.23.0
- * @version 0.23.2
+ * @version 1.1.4
  * @param WPDesk\FlexibleSubscriptions\Subscription $fsb_subscription
  * @param string $status_to
- * @param string $status_from // MISSING
+ * @param string $status_from
  */
 function patips_fsb_controller_subscription_status_changed_sync_patron_history( $fsb_subscription, $status_to, $status_from = '' ) {
 	$fsb_subscription = is_a( $fsb_subscription, 'WC_Order' ) ? $fsb_subscription : null;
@@ -367,13 +367,14 @@ function patips_fsb_controller_subscription_status_changed_sync_patron_history( 
 	$has_tiers = patips_wc_order_has_tiers( $fsb_subscription );
 	if( ! $has_tiers ) { return; }
 	
-	// WE CANNOT DO THAT YET BECAUSE $status_from IS CURRENTLY MISSING
-	// 
+	// Delete subscription cache
+	wp_cache_delete( 'wc_raw_subscription_' . $fsb_subscription->get_id(), 'patrons-tips' );
+	
 	// Sync patron history only if the subscription turned from active to inactive, or inactive to active
 	// and do not sync if the status was "pending", as it is already handled by WooCommcerce order
-//	$active_status      = array( 'active', 'pending-cancel' );
-//	$active_has_changed = in_array( $status_from, $active_status, true ) !== in_array( $status_to, $active_status, true );
-//	if( ! $active_has_changed || $status_from === 'pending' ) { return; }
+	$active_status      = array( 'active', 'pending-cancel' );
+	$active_has_changed = in_array( $status_from, $active_status, true ) !== in_array( $status_to, $active_status, true );
+	if( ! $active_has_changed || $status_from === 'pending' ) { return; }
 	
 	// Get patron by FSB subscription user ID or email
 	$user_id    = $fsb_subscription->get_customer_id();

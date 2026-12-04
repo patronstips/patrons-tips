@@ -1,8 +1,8 @@
 === Patrons Tips ===
 Contributors: patronstips, yoancutillas, karolanebohaer
 Tags: patronage, crowdfunding, membership, patreon, tipeee
-Tested up to: 7.1
-Stable tag: 1.1.3
+Tested up to: 7.2
+Stable tag: 1.1.4
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -228,7 +228,8 @@ Sure, you don't have to offer benefits if you just want a tip system that allow 
 
 == Changelog ==
 
-= 1.1.4 =
+= 1.1.4 - 2026/12/04 =
+* Fix - Patronage history temporary entry related to the ongoing subscription may not be created for current period after subscription renewal (with WooCommerce Subscriptions)
 * Fix - Language flag may be displayed too big in text areas with Polylang
 
 = 1.1.3 - 2026/10/15 =

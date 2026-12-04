@@ -382,7 +382,7 @@ add_filter( 'patips_patron_history_entry_origin', 'patips_wcs_patron_history_ent
 /**
  * Sync patron history according to WCS subscription status
  * @since 0.13.4
- * @version 0.23.2
+ * @version 1.1.4
  * @param WC_Subscription $wcs_subscription
  * @param string $status_to
  * @param string $status_from
@@ -393,7 +393,10 @@ function patips_wcs_controller_subscription_status_changed_sync_patron_history( 
 	
 	$has_tiers = patips_wc_order_has_tiers( $wcs_subscription );
 	if( ! $has_tiers ) { return; }
-
+	
+	// Delete subscription cache
+	wp_cache_delete( 'wc_raw_subscription_' . $wcs_subscription->get_id(), 'patrons-tips' );
+	
 	// Sync patron history only if the subscription turned from active to inactive, or inactive to active
 	// and do not sync if the status was "pending", as it is already handled by WooCommcerce order
 	$active_status      = array( 'active', 'pending-cancel' );
@@ -412,6 +415,40 @@ function patips_wcs_controller_subscription_status_changed_sync_patron_history( 
 	}
 }
 add_action( 'woocommerce_subscription_status_updated', 'patips_wcs_controller_subscription_status_changed_sync_patron_history', 100, 3 ); 
+
+
+/**
+ * Sync patron history according to WCS subscription dates
+ * @since 1.1.4
+ * @param WC_Subscription $wcs_subscription
+ * @param string $date_type
+ * @param DateTime $datetime
+ */
+function patips_wcs_controller_subscription_dates_changed_sync_patron_history( $wcs_subscription, $date_type, $datetime ) {
+	$wcs_subscription = is_a( $wcs_subscription, 'WC_Order' ) ? $wcs_subscription : null;
+	if( ! $wcs_subscription ) { return; }
+	
+	$has_tiers = patips_wc_order_has_tiers( $wcs_subscription );
+	if( ! $has_tiers ) { return; }
+	
+	// Delete subscription cache
+	wp_cache_delete( 'wc_raw_subscription_' . $wcs_subscription->get_id(), 'patrons-tips' );
+	
+	// Sync patron history only if specific subscription dates have changed
+	if( ! in_array( $date_type, array( 'trial_end', 'end', 'next_payment' ), true ) ) { return; }
+	
+	// Get patron by WCS subscription user ID or email
+	$user_id    = $wcs_subscription->get_customer_id();
+	$user_email = $wcs_subscription->get_billing_email();
+	$patron     = patips_get_patron_by_user_id_or_email( $user_id, $user_email, true );
+	$patron_id  = isset( $patron[ 'id' ] ) ? $patron[ 'id' ] : 0;
+	
+	// Sync patron history
+	if( $patron_id ) {
+		patips_wc_sync_patron_history( $patron_id );
+	}
+}
+add_action( 'woocommerce_subscription_date_updated', 'patips_wcs_controller_subscription_dates_changed_sync_patron_history', 100, 3 ); 
 
 
 

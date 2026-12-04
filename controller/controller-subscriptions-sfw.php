@@ -320,6 +320,7 @@ add_filter( 'patips_patron_history_entry_origin', 'patips_sfw_patron_history_ent
 /**
  * Sync patron history according to SFW subscription status
  * @since 0.24.0
+ * @version 1.1.4
  * @param WPS_Subscription $sfw_subscription
  * @param string $status_to
  * @param string $status_from
@@ -330,7 +331,10 @@ function patips_sfw_controller_subscription_status_changed_sync_patron_history( 
 	
 	$has_tiers = patips_wc_order_has_tiers( $sfw_subscription );
 	if( ! $has_tiers ) { return; }
-
+	
+	// Delete subscription cache
+	wp_cache_delete( 'wc_raw_subscription_' . $sfw_subscription->get_id(), 'patrons-tips' );
+	
 	// Sync patron history only if the subscription turned from active to inactive, or inactive to active
 	// and do not sync if the status was "pending", as it is already handled by WooCommcerce order
 	$active_status      = array( 'active' );
